@@ -1,13 +1,28 @@
 """Generate an HTML animal catalogue from the JSON data."""
 
-import json
+import os
 from html import escape
 
+import requests
+from dotenv import load_dotenv
 
-def load_data(file_path):
-    """Load the animal data from a JSON file."""
-    with open(file_path, "r", encoding="utf-8") as file:
-        return json.load(file)
+
+def load_data(animal_name):
+    """Fetch animal data from the Animals API."""
+    load_dotenv()
+    api_key = os.getenv("API_KEY")
+
+    if not api_key:
+        raise ValueError("API_KEY is missing from the .env file.")
+
+    response = requests.get(
+        "https://api.api-ninjas.com/v1/animals",
+        headers={"X-Api-Key": api_key},
+        params={"name": animal_name},
+        timeout=15,
+    )
+    response.raise_for_status()
+    return response.json()
 
 
 def serialize_animal(animal_obj):
@@ -70,8 +85,8 @@ def choose_skin_type(animals):
 
 def main():
     """Select animals and insert their cards into the HTML template."""
-    animals = load_data("animals_data.json")
-    selected_skin_type = choose_skin_type(animals)
+    animals = load_data("Fox")
+    selected_skin_type = None
 
     # An empty selection includes every animal.
     output = ""
