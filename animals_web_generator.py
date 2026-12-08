@@ -86,6 +86,10 @@ def choose_skin_type(animals):
 def main():
     """Select animals and insert their cards into the HTML template."""
     animal_name = input("Enter a name of an animal: ").strip()
+    while not animal_name:
+        print("Please enter an animal name.")
+        animal_name = input("Enter a name of an animal: ").strip()
+
     animals = load_data(animal_name)
     selected_skin_type = None
 
@@ -95,6 +99,10 @@ def main():
         skin_type = (animal.get("characteristics") or {}).get("skin_type")
         if selected_skin_type is None or skin_type == selected_skin_type:
             output += serialize_animal(animal)
+
+    # Show a message on the website when no animals were found.
+    if not animals:
+        output = f'<h2>The animal "{escape(animal_name)}" does not exist.</h2>'
 
     # Replace the template placeholder with the generated animal cards.
     with open("animals_template.html", "r", encoding="utf-8") as file:
