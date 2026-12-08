@@ -85,7 +85,8 @@ def choose_skin_type(animals):
 
 def main():
     """Select animals and insert their cards into the HTML template."""
-    animals = load_data("Fox")
+    animal_name = input("Enter a name of an animal: ").strip()
+    animals = load_data(animal_name)
     selected_skin_type = None
 
     # An empty selection includes every animal.
